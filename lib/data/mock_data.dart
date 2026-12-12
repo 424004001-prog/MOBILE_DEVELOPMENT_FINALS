@@ -1,11 +1,11 @@
 import '../models/uride_models.dart';
 
 class MockData {
-  static const String studentName = 'SOPHIA DOREMON';
+  static const String studentName = 'SEAN LAWRENCE TAPANGAN';
   static const String studentSchool = 'National Teachers College';
   static const String studentId = '2024-123456';
 
-  static const List<String> popularPickupAreas = [
+  static const popularPickupAreas = [
     'Dapitan',
     'Espana',
     'Quiapo',
@@ -14,7 +14,7 @@ class MockData {
     'Recto',
   ];
 
-  static const List> destinations = [
+  static const destinations = [
     {'name': 'NTC Main', 'address': '629 J. Nepomuceno Street, Quiapo, Manila'},
     {'name': 'CEU', 'address': '9 Mendiola Street, San Miguel, Manila'},
     {'name': 'LRT Legarda', 'address': 'Legarda Street, Sampaloc, Manila'},
@@ -23,7 +23,7 @@ class MockData {
     {'name': 'UST', 'address': 'España Boulevard, Sampaloc, Manila'},
   ];
 
-  static const List<ShuttleRoute> routes = [
+  static const routes = [
     ShuttleRoute(
       id: 'route_1',
       routeBadge: 'Route 1',
@@ -85,7 +85,7 @@ class MockData {
     ),
   ];
 
-  static final List<BookingRecord> bookings = [
+  static final bookings = [
     BookingRecord(
       refNo: '123456789',
       route: routes[0],

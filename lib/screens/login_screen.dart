@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/uride_models.dart';
 import '../theme/app_theme.dart';
 import '../widgets/uride_brand_widgets.dart';
 import 'main_shell.dart';
@@ -12,8 +13,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _identifierController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final TextEditingController _identifierController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
@@ -23,15 +24,40 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
+  void _handleLogin() {
+    final trimmed = _identifierController.text.trim();
+    final current = URideSession.currentAccount.value;
+
+    if (trimmed.isNotEmpty) {
+      final isEmail = trimmed.contains('@');
+      final basePart = isEmail ? trimmed.split('@').first : trimmed;
+      final cleanName = basePart
+          .replaceAll(RegExp(r'[._-]+'), ' ')
+          .trim()
+          .split(RegExp(r'\s+'))
+          .where((part) => part.isNotEmpty)
+          .map(
+            (part) => part[0].toUpperCase() + part.substring(1).toLowerCase(),
+          )
+          .join(' ');
+
+      URideSession.currentAccount.value = StudentAccount(
+        fullName: cleanName.isNotEmpty ? cleanName : current.fullName,
+        studentId: isEmail ? current.studentId : trimmed,
+        school: current.school,
+        email: isEmail ? trimmed : current.email,
+      );
+    }
+
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const MainShell()),
+      MaterialPageRoute(builder: (_) => const MainShell(initialIndex: 0)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -40,29 +66,33 @@ class _LoginScreenState extends State<LoginScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFDCEBFA),
+              Color(0xFFEAF4FF),
               Colors.white,
-              Colors.white,
-              Color(0xFFD6E7F8),
+              Color(0xFFEAF4FF),
             ],
-            stops: [0.0, 0.25, 0.82, 1.0],
           ),
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: Column(
               children: [
                 const SizedBox(height: 16),
-                const URideLogo(fontSize: 40),
+                const URideBrandLogo(height: 100),
                 const SizedBox(height: 36),
+
                 TextField(
                   controller: _identifierController,
                   decoration: const InputDecoration(
                     hintText: 'Email or Student ID',
+                    prefixIcon: Icon(
+                      Icons.badge_outlined,
+                      color: AppColors.primaryNavy,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
+
                 TextField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -70,8 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     hintText: 'Password',
                     prefixIcon: const Icon(
                       Icons.lock_outline_rounded,
-                      color: AppColors.textMuted,
-                      size: 20,
+                      color: AppColors.primaryNavy,
                     ),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -79,7 +108,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.textMuted,
-                        size: 20,
                       ),
                       onPressed: () {
                         setState(() => _obscurePassword = !_obscurePassword);
@@ -88,73 +116,101 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                ElevatedButton(
-                  onPressed: _signIn,
-                  child: const Text('Log In'),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: _handleLogin,
+                    child: const Text('Log In'),
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+
                 TextButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Password reset link sent to your school email.'),
+                        content: Text('Password reset link sent to student email.'),
                       ),
                     );
                   },
                   child: const Text(
                     'Forgot Password?',
                     style: TextStyle(
-                      fontSize: 12,
                       color: AppColors.accentBlue,
-                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text(
-                  'or',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 14),
-                OutlinedButton(
-                  onPressed: _signIn,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 48),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.borderLight),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'G ',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF4285F4),
-                        ),
+                const SizedBox(height: 8),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        thickness: 1.2,
+                        color: AppColors.primaryNavy.withValues(alpha: 0.28),
                       ),
-                      Text(
-                        'Continue with Google',
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 14),
+                      child: Text(
+                        'or',
                         style: TextStyle(
-                          fontSize: 14,
+                          color: AppColors.textMuted,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textDark,
                         ),
                       ),
-                    ],
+                    ),
+                    Expanded(
+                      child: Divider(
+                        thickness: 1.2,
+                        color: AppColors.primaryNavy.withValues(alpha: 0.28),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.textDark,
+                      side: const BorderSide(color: AppColors.borderLight),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                    onPressed: _handleLogin,
+                    icon: const Text(
+                      'G',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF4285F4),
+                      ),
+                    ),
+                    label: const Text(
+                      'Continue with Google',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
                       "Don't have an account? ",
-                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     GestureDetector(
                       onTap: () {
@@ -167,8 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.accentBlue,
-                          decoration: TextDecoration.underline,
+                          color: AppColors.primaryNavy,
                         ),
                       ),
                     ),

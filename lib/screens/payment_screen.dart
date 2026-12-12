@@ -26,7 +26,7 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> {
   String _selectedMethod = 'Cash on Pickup';
 
-  static const List> _methods = [
+  static const _methods = [
     {'name': 'Gcash', 'badge': 'G', 'color': Color(0xFF007DFE)},
     {'name': 'Maya', 'badge': 'M', 'color': Color(0xFF141E28)},
     {'name': 'Bank', 'badge': 'BDO', 'color': Color(0xFF1D4ED8)},

@@ -18,11 +18,11 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late int _currentIndex;
-  String? _pickupLocation;
+  String _pickupLocation = 'Divisoria';
   String _destination = 'NTC Main';
-  ShuttleRoute? _selectedRoute;
-  ScheduleSlot? _selectedSchedule;
-  final List<BookingRecord> _bookings = List<BookingRecord>.from(MockData.bookings);
+  List<BookingRecord> _bookings = List<BookingRecord>.from(
+    MockData.bookings,
+  );
 
   @override
   void initState() {
@@ -30,41 +30,26 @@ class _MainShellState extends State<MainShell> {
     _currentIndex = widget.initialIndex;
   }
 
-  void _onPickupChanged(String? pickup) {
-    setState(() => _pickupLocation = pickup);
+  void _handleBookingCreated(BookingRecord newBooking) {
+    setState(() {
+      _bookings = [newBooking, ..._bookings];
+      _currentIndex = 1;
+    });
   }
 
-  void _onDestinationChanged(String dest) {
-    setState(() => _destination = dest);
-  }
-
-  void _openAvailableRoutes({bool requirePickup = true}) {
-    if (requirePickup && (_pickupLocation == null || _pickupLocation!.trim().isEmpty)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a pickup location first.')),
-      );
-      return;
-    }
-
+  void _openAvailableRoutes() {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => AvailableRoutesScreen(
-          pickupLocation: _pickupLocation ?? 'Divisoria - KP Tower',
+          pickupLocation: _pickupLocation,
           destination: _destination,
-          initialRoute: _selectedRoute,
-          initialSchedule: _selectedSchedule,
-          onSelectionUpdated: (route, slot) {
+          onSelectionUpdated: (ShuttleRoute selectedRoute, ScheduleSlot selectedSlot) {
             setState(() {
-              _selectedRoute = route;
-              _selectedSchedule = slot;
+              _pickupLocation = selectedRoute.title;
+              _destination = selectedSlot.departureTime;
             });
           },
-          onBookingCreated: (BookingRecord newBooking) {
-            setState(() {
-              _bookings.insert(0, newBooking);
-              _currentIndex = 2;
-            });
-          },
+          onBookingCreated: _handleBookingCreated,
         ),
       ),
     );
@@ -76,35 +61,11 @@ class _MainShellState extends State<MainShell> {
       HomeScreen(
         pickupLocation: _pickupLocation,
         destination: _destination,
-        onPickupChanged: _onPickupChanged,
-        onDestinationChanged: _onDestinationChanged,
-        onSearchRoutes: () => _openAvailableRoutes(requirePickup: true),
-        onQuickTabJump: (tabIndex) {
-          if (tabIndex == 1) {
-            _openAvailableRoutes(requirePickup: false);
-          } else {
-            setState(() => _currentIndex = tabIndex);
-          }
-        },
-      ),
-      AvailableRoutesScreen(
-        pickupLocation: _pickupLocation ?? 'Divisoria - KP Tower',
-        destination: _destination,
-        initialRoute: _selectedRoute,
-        initialSchedule: _selectedSchedule,
-        showBackButton: false,
-        onSelectionUpdated: (route, slot) {
-          setState(() {
-            _selectedRoute = route;
-            _selectedSchedule = slot;
-          });
-        },
-        onBookingCreated: (BookingRecord newBooking) {
-          setState(() {
-            _bookings.insert(0, newBooking);
-            _currentIndex = 2;
-          });
-        },
+        onPickupChanged: (val) => setState(() => _pickupLocation = val),
+        onDestinationChanged: (val) => setState(() => _destination = val),
+        onSearchRoutes: _openAvailableRoutes,
+        onQuickTabJump: (tabIndex) => setState(() => _currentIndex = tabIndex),
+        onBookingCreated: _handleBookingCreated,
       ),
       BookingsScreen(
         bookings: _bookings,
@@ -114,27 +75,33 @@ class _MainShellState extends State<MainShell> {
     ];
 
     return Scaffold(
-      body: pages[_currentIndex],
+      backgroundColor: AppColors.background,
+      body: IndexedStack(
+        index: _currentIndex,
+        children: pages,
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x140B4A82),
-              blurRadius: 12,
-              offset: Offset(0, -3),
-            ),
-          ],
+          border: Border(
+            top: BorderSide(color: AppColors.borderLight),
+          ),
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) => setState(() => _currentIndex = index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
           selectedItemColor: AppColors.primaryNavy,
           unselectedItemColor: AppColors.textMuted,
-          selectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
-          unselectedLabelStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          backgroundColor: Colors.white,
+          type: BottomNavigationBarType.fixed,
+          selectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
           items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.home_outlined),
@@ -142,13 +109,8 @@ class _MainShellState extends State<MainShell> {
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.location_on_outlined),
-              activeIcon: Icon(Icons.location_on_rounded),
-              label: 'Routes',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.assignment_outlined),
-              activeIcon: Icon(Icons.assignment_rounded),
+              icon: Icon(Icons.confirmation_number_outlined),
+              activeIcon: Icon(Icons.confirmation_number_rounded),
               label: 'Bookings',
             ),
             BottomNavigationBarItem(
